@@ -29,6 +29,9 @@ const DOT = 10;             // 目標左邊切換等級的小圓點
 const MIN_GOAL_WIDTH = 120;
 const FALLBACK_LEVEL = { name: "一般", color: FAINT };
 const DEFAULT_TITLE = "人生目標";     // 中間那格，可以點進去改
+const NEW_LEVEL = "新分類";
+// 新分類依序用的顏色，和設定裡可以選的一樣
+const COLORS = ["#e5534b", "#e0823d", "#d4a72c", "#57ab5a", "#39c5cf", "#539bf5", "#986ee2", "#e275ad", "#909dab"];
 const SMALL_WIDTH = 170;    // 縮小時小卡片的總寬度（字體 14px 時）
 const SMALL_PADDING = 10;
 const MOVE = 450;           // 元件移動的動畫長度（毫秒），和其他組件一樣
@@ -173,9 +176,7 @@ class LifeGoal extends Desklet.Desklet {
         const ring = this._tag(new St.Widget({ x_expand: true, y_expand: true }), "box", null);
         this._center.add_actor(ring);
         const title = this._tag(this._entry(this._title, true), "text", "center");
-        title.style = font + `color: ${INK}; caret-color: ${INK}; font-weight: bold; padding: ${NODE_Y + 3}px ${NODE_X + 5}px;` +
-            `selection-background-color: #1757ac; selected-color: ${INK}; min-height: 0; min-width: ${this.fontSize}px;` +
-            "border: none; border-radius: 0; margin: 0; background-color: transparent; background-gradient-direction: none; box-shadow: none;";
+        title.style = this._plainEntryStyle(`font-weight: bold; padding: ${NODE_Y + 3}px ${NODE_X + 5}px;`);
         this._center.add_actor(title);
         this._map.add_actor(this._center);
         const restyle = () => {
@@ -187,14 +188,23 @@ class LifeGoal extends Desklet.Desklet {
 
         this._groups = this._levelCache.map((level, index) => {
             // 外框和文字分開，動畫時外框淡入，等級名稱從小卡片那一行移過來
+            // 等級名稱點一下可以改，改好會存回設定裡的等級
             const actor = new St.Widget({ layout_manager: new Clutter.BinLayout() });
-            actor.add_actor(this._tag(new St.Widget({
-                x_expand: true, y_expand: true,
-                style: `border-radius: 8px; border: 1px solid ${level.color}; background-color: ${rgba(level.color, 0.16)};`,
-            }), "box", null));
+            const frame = this._tag(new St.Widget({ x_expand: true, y_expand: true }), "box", null);
+            actor.add_actor(frame);
             const content = new St.BoxLayout({ style: font + `spacing: 6px; padding: ${NODE_Y + 1}px ${NODE_X + 1}px;` });
             actor.add_actor(content);
-            content.add_actor(this._tag(new St.Label({ text: level.name, style: `color: ${INK};`, y_align: Clutter.ActorAlign.CENTER }), "text", `level:${index}`));
+            const item = { text: level.name, isLevel: true, index };
+            const name = this._tag(this._entry(item, true), "text", `level:${index}`);
+            name.style = this._plainEntryStyle("padding: 0;");
+            name.y_align = Clutter.ActorAlign.CENTER;
+            content.add_actor(name);
+            const restyle = () => {
+                frame.style = `border-radius: 8px; border: 1px solid ${this._editing === item ? ACCENT : level.color};` +
+                    `background-color: ${rgba(level.color, 0.16)};`;
+            };
+            restyle();
+            this._goalNodes.set(item, { goal: item, actor, entry: name, restyle });
             const add = new St.Button({
                 label: "＋", reactive: true, can_focus: false, y_align: Clutter.ActorAlign.CENTER,
                 style: `color: ${level.color}; font-weight: bold; padding: 0 2px;`,
@@ -205,8 +215,31 @@ class LifeGoal extends Desklet.Desklet {
             const goals = this._goals.filter(goal => goal.level === level.name && !(this.hideDone && goal.done));
             return { level, actor, goals: goals.map(goal => this._goalNode(goal, level)) };
         });
+        // 最下面加分類的按鈕
+        this._addLevelButton = this._tag(new St.Button({
+            label: "＋ 分類", reactive: true, can_focus: false,
+            style: font + `color: ${FAINT}; padding: ${NODE_Y}px ${NODE_X}px; border-radius: 8px; border: 1px dashed #4a4a4a;`,
+        }), "box", null);
+        this._addLevelButton.connect("clicked", () => this._later(() => this._addLevel()));
+        this._map.add_actor(this._addLevelButton);
         this._layout();
         this._fillSmall();
+    }
+
+    // 新增一個分類，接著直接改名
+    _addLevel() {
+        this._stopEditing();
+        const used = new Set(this._levelCache.map(level => level.name));
+        let name = NEW_LEVEL;
+        for (let i = 2; used.has(name); i++) name = `${NEW_LEVEL} ${i}`;
+        const colors = new Set(this._levelCache.map(level => level.color));
+        const color = COLORS.find(item => !colors.has(item)) || COLORS[this._levelCache.length % COLORS.length];
+        this.levels = (this.levels || []).map(level => Object.assign({}, level)).concat([{ name, color }]);
+        this._onLevelsChanged();
+        const item = [...this._goalNodes.keys()].find(key => key.isLevel && key.text === name);
+        if (!item) return;
+        this._startEditing(item, null);
+        this._goalNodes.get(item).entry.clutter_text.set_selection(0, -1);     // 直接打字就換掉預設名稱
     }
 
     // 小卡片要塞得進桌面的小空位，字比心智圖小一點
@@ -262,6 +295,36 @@ class LifeGoal extends Desklet.Desklet {
         const node = { goal, actor, entry, dot, check, color: level.color, restyle: () => { actor.style = this._goalStyle(goal); } };
         this._goalNodes.set(goal, node);
         return node;
+    }
+
+    // 中間那格和等級名稱的文字框樣式：看起來和一般文字一樣
+    _plainEntryStyle(extra) {
+        return `font-size: ${this.fontSize}px; color: ${INK}; caret-color: ${INK};` +
+            `selection-background-color: #1757ac; selected-color: ${INK}; min-height: 0; min-width: ${this.fontSize}px;` +
+            "border: none; border-radius: 0; margin: 0; background-color: transparent; background-gradient-direction: none; box-shadow: none;" + extra;
+    }
+
+    // 等級改名：寫回設定，目標跟著搬到新名稱。和別的等級同名就不改；
+    // 名稱清空時，這一級沒有目標就刪掉它（至少留一級），有目標就不改
+    _renameLevel(index, name) {
+        const old = this._levelCache[index];
+        if (!old || name === old.name) return;
+        const levels = (this.levels || []).map(level => Object.assign({}, level));
+        const position = levels.findIndex(level => String(level.name || "").trim() === old.name);
+        if (!name) {
+            if (position < 0 || this._levelCache.length < 2 || this._goals.some(goal => goal.level === old.name)) return;
+            levels.splice(position, 1);
+            this.levels = levels;
+            this._onLevelsChanged();
+            return;
+        }
+        if (this._levelCache.some(level => level.name === name)) return;
+        const entry = levels[position];
+        if (entry) entry.name = name;
+        else levels.push({ name, color: old.color });     // 設定裡沒有等級時用的是預設那一級
+        for (const goal of this._goals) if (goal.level === old.name) goal.level = name;
+        this.levels = levels;       // 綁定的設定會跟著存起來
+        this._onLevelsChanged();
     }
 
     // 目標和中間那格共用的文字框：平常不接收滑鼠，點了才開始編輯
@@ -329,6 +392,7 @@ class LifeGoal extends Desklet.Desklet {
             }
         }
 
+        const [addW, addH] = natural(this._addLevelButton);
         let y = 0;
         for (const group of this._groups) {
             const levelH = natural(group.actor)[1];
@@ -344,10 +408,11 @@ class LifeGoal extends Desklet.Desklet {
             }
             y += group.height + GROUP_GAP;
         }
-        const total = Math.round(y - GROUP_GAP);
+        const groupsH = Math.round(y - GROUP_GAP), total = groupsH + GROUP_GAP + addH;
         const top = Math.max(0, Math.round((page - total) / 2));   // 內容少時放在中間
 
-        const centerY = Math.round(top + (total - centerH) / 2);
+        this._addLevelButton.set_position(centerW + GAP, top + groupsH + GROUP_GAP);
+        const centerY = Math.round(top + (groupsH - centerH) / 2);
         this._center.set_position(0, centerY);
         this._edges = [];
         const from = [centerW, centerY + centerH / 2];
@@ -735,6 +800,7 @@ class LifeGoal extends Desklet.Desklet {
         const node = this._goalNodes.get(goal);
         const value = node ? node.entry.clutter_text.get_text().replace(/\s+/g, " ").trim() : goal.text;
         if (goal.isTitle) goal.text = value || DEFAULT_TITLE;      // 清空就回到預設的字
+        else if (goal.isLevel) this._renameLevel(goal.index, value);
         else if (value) goal.text = value;
         else this._goals = this._goals.filter(item => item !== goal);
         this._save();
