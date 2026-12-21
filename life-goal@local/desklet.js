@@ -27,7 +27,8 @@ const NODE_Y = 4;
 const DOT = 10;             // 目標左邊切換等級的小圓點
 const MIN_GOAL_WIDTH = 120;
 const FALLBACK_LEVEL = { name: "一般", color: FAINT };
-const SMALL_WIDTH = 200;    // 縮小時小卡片的寬度（字體 14px 時）
+const SMALL_WIDTH = 170;    // 縮小時小卡片的總寬度（字體 14px 時）
+const SMALL_PADDING = 10;
 const MOVE = 300;           // 展開、縮小動畫的長度（毫秒）
 
 class LifeGoal extends Desklet.Desklet {
@@ -180,19 +181,20 @@ class LifeGoal extends Desklet.Desklet {
         this._fillSmall();
     }
 
+    // 小卡片要塞得進桌面的小空位，字比心智圖小一點
     _fillSmall() {
         this._smallCard.destroy_all_children();
-        const font = this.fontSize, gap = Math.round(font * 0.45);
+        const title = Math.round(this.fontSize * 0.93), font = Math.round(this.fontSize * 0.86), gap = 2;
         this._smallCard.add_actor(new St.Label({
-            text: "人生目標", style: `font-size: ${font + 2}px; font-weight: bold; color: ${INK}; padding-bottom: ${gap}px;`,
+            text: "人生目標", style: `font-size: ${title}px; font-weight: bold; color: ${INK}; padding-bottom: ${gap}px;`,
         }));
         for (const level of this._levelCache) {
             const goals = this._goals.filter(goal => goal.level === level.name && goal.text.trim());
             const done = goals.filter(goal => goal.done).length;
-            const row = new St.BoxLayout({ style: `spacing: ${gap}px; padding-top: ${gap}px;` });
+            const row = new St.BoxLayout({ style: `spacing: 6px; padding-top: ${gap}px;` });
             row.add_actor(new St.Widget({
-                width: DOT, height: DOT, y_align: Clutter.ActorAlign.CENTER,
-                style: `border-radius: ${DOT / 2}px; background-color: ${level.color};`,
+                width: DOT - 2, height: DOT - 2, y_align: Clutter.ActorAlign.CENTER,
+                style: `border-radius: ${DOT / 2 - 1}px; background-color: ${level.color};`,
             }));
             row.add_actor(new St.Label({ text: level.name, x_expand: true, style: `font-size: ${font}px; color: ${INK};` }));
             row.add_actor(new St.Label({
@@ -433,7 +435,8 @@ class LifeGoal extends Desklet.Desklet {
         this._box.style = `width: ${this.mapWidth}px; padding: ${PADDING}px; border-radius: 12px;` +
             `border: 1px solid ${this._editing ? ACCENT : BORDER};` +
             `background-color: rgba(25, 25, 25, ${this.opacity});`;
-        this._smallCard.style = `width: ${Math.round(SMALL_WIDTH * this.fontSize / 14)}px; padding: ${PADDING}px; border-radius: 12px;` +
+        const inner = Math.round(SMALL_WIDTH * this.fontSize / 14) - 2 * (SMALL_PADDING + 1);
+        this._smallCard.style = `width: ${inner}px; padding: ${SMALL_PADDING}px; border-radius: 12px;` +
             `border: 1px solid ${BORDER}; background-color: rgba(25, 25, 25, ${this.opacity});`;
         // FixedLayout 不會自己撐開，要直接設大小
         this._clip.set_size(this.mapWidth, this._pageHeight());
