@@ -1,0 +1,83 @@
+{
+    "levels": {
+        "type": "list",
+        "description": "輕重等級（排越上面越重）",
+        "columns": [
+            {
+                "id": "name",
+                "title": "名稱",
+                "type": "string"
+            },
+            {
+                "id": "color",
+                "title": "顏色",
+                "type": "string",
+                "options": {
+                    "紅": "#e5534b",
+                    "橘": "#e0823d",
+                    "黃": "#d4a72c",
+                    "綠": "#57ab5a",
+                    "青": "#39c5cf",
+                    "藍": "#539bf5",
+                    "紫": "#986ee2",
+                    "粉": "#e275ad",
+                    "灰": "#909dab"
+                }
+            }
+        ],
+        "default": [
+            {
+                "name": "重要",
+                "color": "#e5534b"
+            },
+            {
+                "name": "一般",
+                "color": "#d4a72c"
+            },
+            {
+                "name": "輕微",
+                "color": "#57ab5a"
+            }
+        ]
+    },
+    "hide-done": {
+        "type": "switch",
+        "default": false,
+        "description": "隱藏已完成的目標"
+    },
+    "font-size": {
+        "type": "spinbutton",
+        "default": 14,
+        "min": 9,
+        "max": 40,
+        "step": 1,
+        "units": "px",
+        "description": "字體大小"
+    },
+    "width": {
+        "type": "spinbutton",
+        "default": 520,
+        "min": 300,
+        "max": 1400,
+        "step": 20,
+        "units": "px",
+        "description": "寬度"
+    },
+    "height": {
+        "type": "spinbutton",
+        "default": 360,
+        "min": 160,
+        "max": 1000,
+        "step": 20,
+        "units": "px",
+        "description": "高度"
+    },
+    "opacity": {
+        "type": "scale",
+        "default": 0.9,
+        "min": 0.3,
+        "max": 1.0,
+        "step": 0.05,
+        "description": "背景不透明度"
+    }
+}
