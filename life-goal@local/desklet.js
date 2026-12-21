@@ -1,4 +1,5 @@
 const Clutter = imports.gi.Clutter;
+const Meta = imports.gi.Meta;
 const GLib = imports.gi.GLib;
 const Pango = imports.gi.Pango;
 const St = imports.gi.St;
@@ -26,11 +27,16 @@ const NODE_Y = 4;
 const DOT = 10;             // 目標左邊切換等級的小圓點
 const MIN_GOAL_WIDTH = 120;
 const FALLBACK_LEVEL = { name: "一般", color: FAINT };
+const SMALL_WIDTH = 200;    // 縮小時小卡片的寬度（字體 14px 時）
+const MOVE = 300;           // 展開、縮小動畫的長度（毫秒）
 
 class LifeGoal extends Desklet.Desklet {
     constructor(metadata, deskletId) {
         super(metadata, deskletId);
         this._editing = null;       // 正在編輯的目標
+        this._expanded = false;     // 平常是小卡片，點一下才展開成心智圖
+        this._moving = 0;           // 動畫結束的計時器
+        this._home = null;          // 展開時為了不超出螢幕移過去的話，原本的位置
         this._saveTimer = 0;
         this._idleTimer = 0;
         this._capturedId = 0;
@@ -120,9 +126,17 @@ class LifeGoal extends Desklet.Desklet {
         this._bar = new St.Widget({ x_expand: true, y_expand: true, x_align: Clutter.ActorAlign.END, y_align: Clutter.ActorAlign.START, visible: false, opacity: 90 });
         layer.add_actor(this._bar);
 
-        this._box = new St.BoxLayout({ vertical: true });
+        this._box = new St.BoxLayout({ vertical: true, visible: false });
         this._box.add_actor(layer);
-        this.setContent(this._box);
+
+        // 小卡片：每個等級有幾個目標、完成幾個
+        this._smallCard = new St.BoxLayout({ vertical: true });
+        this._root = new St.Widget({ layout_manager: new Clutter.BinLayout() });
+        for (const actor of [this._box, this._smallCard]) {
+            actor.x_align = actor.y_align = Clutter.ActorAlign.START;
+            this._root.add_actor(actor);
+        }
+        this.setContent(this._root);
 
         // 滾輪和觸控板在整個組件上都能捲，沒在編輯時也可以
         this.actor.connect("scroll-event", (actor, event) => this._onScroll(event));
@@ -163,6 +177,30 @@ class LifeGoal extends Desklet.Desklet {
             return { level, actor, goals: goals.map(goal => this._goalNode(goal, level)) };
         });
         this._layout();
+        this._fillSmall();
+    }
+
+    _fillSmall() {
+        this._smallCard.destroy_all_children();
+        const font = this.fontSize, gap = Math.round(font * 0.45);
+        this._smallCard.add_actor(new St.Label({
+            text: "人生目標", style: `font-size: ${font + 2}px; font-weight: bold; color: ${INK}; padding-bottom: ${gap}px;`,
+        }));
+        for (const level of this._levelCache) {
+            const goals = this._goals.filter(goal => goal.level === level.name && goal.text.trim());
+            const done = goals.filter(goal => goal.done).length;
+            const row = new St.BoxLayout({ style: `spacing: ${gap}px; padding-top: ${gap}px;` });
+            row.add_actor(new St.Widget({
+                width: DOT, height: DOT, y_align: Clutter.ActorAlign.CENTER,
+                style: `border-radius: ${DOT / 2}px; background-color: ${level.color};`,
+            }));
+            row.add_actor(new St.Label({ text: level.name, x_expand: true, style: `font-size: ${font}px; color: ${INK};` }));
+            row.add_actor(new St.Label({
+                text: goals.length ? `${done} / ${goals.length}` : "—",
+                style: `font-size: ${font}px; color: ${FAINT};`,
+            }));
+            this._smallCard.add_actor(row);
+        }
     }
 
     _goalNode(goal, level) {
@@ -352,7 +390,7 @@ class LifeGoal extends Desklet.Desklet {
     }
 
     _onScroll(event) {
-        if (this._range() <= 0) return Clutter.EVENT_PROPAGATE;
+        if (!this._expanded || this._moving || this._range() <= 0) return Clutter.EVENT_PROPAGATE;
         const line = this.fontSize * 1.4;
         let delta = 0;
         switch (event.get_scroll_direction()) {
@@ -395,6 +433,8 @@ class LifeGoal extends Desklet.Desklet {
         this._box.style = `width: ${this.mapWidth}px; padding: ${PADDING}px; border-radius: 12px;` +
             `border: 1px solid ${this._editing ? ACCENT : BORDER};` +
             `background-color: rgba(25, 25, 25, ${this.opacity});`;
+        this._smallCard.style = `width: ${Math.round(SMALL_WIDTH * this.fontSize / 14)}px; padding: ${PADDING}px; border-radius: 12px;` +
+            `border: 1px solid ${BORDER}; background-color: rgba(25, 25, 25, ${this.opacity});`;
         // FixedLayout 不會自己撐開，要直接設大小
         this._clip.set_size(this.mapWidth, this._pageHeight());
         this._bar.style = `width: ${BAR}px; border-radius: ${BAR / 2}px; background-color: ${INK};`;
@@ -418,9 +458,13 @@ class LifeGoal extends Desklet.Desklet {
         });
     }
 
-    // 點目標開始編輯；編輯中點另一個目標就換去編輯它
+    // 小卡片點一下展開。展開後：點目標開始編輯，編輯中點別處結束編輯，沒在編輯時點空白處縮回小卡片
     on_desklet_clicked(event) {
-        if (event.get_button() !== 1) return;
+        if (event.get_button() !== 1 || this._moving) return;
+        if (!this._expanded) {
+            this._expand();
+            return;
+        }
         const [x, y] = event.get_coords();
         for (const node of this._goalNodes.values()) {
             const [left, top] = node.actor.get_transformed_position();
@@ -430,6 +474,82 @@ class LifeGoal extends Desklet.Desklet {
                 return;
             }
         }
+        if (this._editing) this._stopEditing();
+        else this._collapse();
+    }
+
+    // ---- 展開和縮小 ----
+
+    _workArea() {
+        const monitor = Main.layoutManager.findMonitorForActor(this.actor);
+        return global.workspace_manager.get_active_workspace().get_work_area_for_monitor(monitor.index);
+    }
+
+    _expand() {
+        const [smallW, smallH] = this._smallCard.get_size();
+        this._expanded = true;
+        this._box.opacity = 0;
+        this._box.show();
+        this._layout();
+        const [, , largeW, largeH] = this._box.get_preferred_size();
+        // 放大後超出螢幕的話先移進來，縮回時再放回原位
+        const area = this._workArea(), from = [this.actor.x, this.actor.y];
+        const to = [Math.max(area.x, Math.min(from[0], area.x + area.width - Math.round(largeW))),
+            Math.max(area.y, Math.min(from[1], area.y + area.height - Math.round(largeH)))];
+        this._home = to[0] !== from[0] || to[1] !== from[1] ? { from, to } : null;
+        this.actor.set_position(...to);
+        this.actor.get_parent().set_child_above_sibling(this.actor, null);
+        this._scrollTo(0);
+        // 整張從小卡片的大小和位置長大；小卡片反過來放大，看起來是同一張卡片
+        this._ratio = [smallW / largeW, smallH / largeH];
+        this._smallCard.set_scale(1 / this._ratio[0], 1 / this._ratio[1]);
+        this._move({ scale_x: this._ratio[0], scale_y: this._ratio[1], translation_x: from[0] - to[0], translation_y: from[1] - to[1] },
+            { scale_x: 1, scale_y: 1, translation_x: 0, translation_y: 0 }, true, () => this._smallCard.hide());
+    }
+
+    _collapse() {
+        this._smallCard.show();
+        const home = this._home && this.actor.x === this._home.to[0] && this.actor.y === this._home.to[1] ? this._home.from : [this.actor.x, this.actor.y];
+        this._move({ scale_x: 1, scale_y: 1, translation_x: 0, translation_y: 0 },
+            { scale_x: this._ratio[0], scale_y: this._ratio[1], translation_x: home[0] - this.actor.x, translation_y: home[1] - this.actor.y }, false, () => {
+                this._expanded = false;
+                this._box.hide();
+                this._smallCard.set_scale(1, 1);
+                this.actor.set_position(...home);
+                this._home = null;
+            });
+    }
+
+    _move(from, to, opening, done) {
+        const actor = this.actor;
+        actor.remove_all_transitions();
+        actor.set(from);
+        this._box.opacity = opening ? 0 : 255;
+        this._smallCard.opacity = opening ? 255 : 0;
+        const duration = Main.animations_enabled ? MOVE : 1;
+        const ease = (target, props, time = duration, delay = 0) => {
+            target.save_easing_state();
+            target.set_easing_duration(time);
+            target.set_easing_delay(delay);
+            target.set_easing_mode(Clutter.AnimationMode.EASE_IN_OUT_CUBIC);
+            target.set(props);
+            target.restore_easing_state();
+        };
+        ease(actor, to);
+        // 心智圖在放大的後半才淡入，縮小時先淡出
+        ease(this._box, { opacity: opening ? 255 : 0 }, duration / 2, opening ? duration / 2 : 0);
+        ease(this._smallCard, { opacity: opening ? 0 : 255 }, duration / 2, opening ? 0 : duration / 2);
+        Meta.disable_unredirect_for_display(global.display);
+        this._moving = GLib.timeout_add(GLib.PRIORITY_DEFAULT, duration + 30, () => {
+            this._moving = 0;
+            Meta.enable_unredirect_for_display(global.display);
+            for (const target of [actor, this._box, this._smallCard]) target.remove_all_transitions();
+            actor.set({ scale_x: 1, scale_y: 1, translation_x: 0, translation_y: 0 });
+            this._box.opacity = this._smallCard.opacity = 255;
+            done();
+            Main.layoutManager.updateChrome();      // 可點擊的範圍要跟著更新
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     _startEditing(goal, coords) {
@@ -569,6 +689,12 @@ class LifeGoal extends Desklet.Desklet {
     }
 
     on_desklet_removed() {
+        if (this._moving) {
+            GLib.source_remove(this._moving);
+            this._moving = 0;
+            Meta.enable_unredirect_for_display(global.display);
+        }
+        if (this._home) this.actor.set_position(...this._home.from);
         this._stopEditing();
         this._save();
         // 重新載入時，新組件會比這裡先登記好設定；finalize 會把它一起刪掉，所以要放回去
