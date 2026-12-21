@@ -16,6 +16,8 @@ const INK = "#efefef";
 const FAINT = "#9c9c9c";
 const BORDER = "#383838";
 const ACCENT = "#338ced";   // 編輯中的外框
+const BAR = 4;              // 捲動條的寬度
+const SCROLL_LINES = 3;     // 滾輪一格捲幾行
 
 class DeskNote extends Desklet.Desklet {
     constructor(metadata, deskletId) {
@@ -58,26 +60,85 @@ class DeskNote extends Desklet.Desklet {
             return Clutter.EVENT_STOP;
         });
 
-        const viewport = new St.BoxLayout({ vertical: true });
-        viewport.add(this._entry, { expand: true, y_fill: false, y_align: St.Align.START });
-        this._scroll = new St.ScrollView({
-            hscrollbar_policy: St.PolicyType.NEVER,
-            vscrollbar_policy: St.PolicyType.AUTOMATIC,
-        });
-        this._scroll.add_actor(viewport);
+        // 自己捲：外框固定高度、裁掉超出的部分，內容往上移。St.ScrollView 在這版 Cinnamon 會把內容壓扁
+        this._offset = 0;
+        this._content = new St.BoxLayout({ vertical: true });
+        this._placeholder = new St.Label({ text: "點一下寫便條", style: `color: ${FAINT};` });
+        this._content.add_actor(this._placeholder);
+        this._content.add_actor(this._entry);
+        this._content.connect("notify::height", () => this._scrollTo(this._offset));
+        this._clip = new St.Widget({ layout_manager: new Clutter.FixedLayout(), clip_to_allocation: true });
+        this._clip.add_actor(this._content);
+
+        // 捲動條疊在文字右邊，不佔寬度，文字才不會因為出現捲動條而重排
+        const layer = new St.Widget({ layout_manager: new Clutter.BinLayout() });
+        layer.add_actor(this._clip);
+        this._bar = new St.Widget({ x_expand: true, y_expand: true, x_align: Clutter.ActorAlign.END, y_align: Clutter.ActorAlign.START, visible: false, opacity: 90 });
+        layer.add_actor(this._bar);
 
         this._box = new St.BoxLayout({ vertical: true });
-        this._placeholder = new St.Label({ text: "點一下寫便條", style: `color: ${FAINT};` });
-        viewport.insert_child_at_index(this._placeholder, 0);
-        this._box.add_actor(this._scroll);
+        this._box.add_actor(layer);
         this.setContent(this._box);
+
+        // 滾輪和觸控板在整張便條上都能捲，沒在編輯時也可以
+        this.actor.connect("scroll-event", (actor, event) => this._onScroll(event));
+        this.actor.connect("enter-event", () => this._showBar(true));
+        this.actor.connect("leave-event", () => this._showBar(false));
+    }
+
+    // 最多可以捲多少
+    _range() {
+        return Math.max(0, this._content.height - this._textHeight());
+    }
+
+    _onScroll(event) {
+        if (this._range() <= 0) return Clutter.EVENT_PROPAGATE;
+        const line = this.fontSize * 1.4;
+        let delta = 0;
+        switch (event.get_scroll_direction()) {
+            case Clutter.ScrollDirection.UP: delta = -SCROLL_LINES * line; break;
+            case Clutter.ScrollDirection.DOWN: delta = SCROLL_LINES * line; break;
+            case Clutter.ScrollDirection.SMOOTH: delta = event.get_scroll_delta()[1] * SCROLL_LINES * line; break;
+            default: return Clutter.EVENT_PROPAGATE;
+        }
+        this._scrollTo(this._offset + delta);
+        if (this._editing) this._restartIdleTimer();
+        return Clutter.EVENT_STOP;
+    }
+
+    _scrollTo(offset) {
+        this._offset = Math.round(Math.max(0, Math.min(this._range(), offset)));
+        this._content.translation_y = -this._offset;
+        this._updateBar();
+    }
+
+    // 內容超出高度才出現；滑鼠移上來時明顯一點
+    _updateBar() {
+        const range = this._range(), track = this._textHeight();
+        this._bar.visible = range > 0;
+        if (range <= 0) return;
+        const height = Math.max(20, Math.round(track * track / (track + range)));
+        this._bar.height = height;
+        this._bar.translation_y = Math.round((track - height) * this._offset / range);
+    }
+
+    _showBar(strong) {
+        this._bar.remove_all_transitions();
+        this._bar.save_easing_state();
+        this._bar.set_easing_duration(200);
+        this._bar.opacity = strong ? 200 : 90;
+        this._bar.restore_easing_state();
     }
 
     _applyStyle() {
         this._box.style = `width: ${this.noteWidth}px; padding: ${PADDING}px; border-radius: 12px;` +
             `border: 1px solid ${this._editing ? ACCENT : BORDER};` +
             `background-color: rgba(25, 25, 25, ${this.opacity});`;
-        this._scroll.style = `height: ${this._textHeight()}px;`;
+        // FixedLayout 不會自己撐開，要直接設大小
+        this._clip.set_size(this.noteWidth, this._textHeight());
+        // 捲動條在文字右邊留的空隙裡
+        this._bar.style = `width: ${BAR}px; border-radius: ${BAR / 2}px; background-color: ${INK};`;
+        this._updateBar();
         this._entry.style = `font-size: ${this.fontSize}px; color: ${INK}; caret-color: ${INK};` +
             `selection-background-color: #1757ac; selected-color: ${INK};` +
             `min-height: 0; width: ${this.noteWidth - 12}px;` +
@@ -164,12 +225,17 @@ class DeskNote extends Desklet.Desklet {
         const text = this._entry.clutter_text;
         const [ok, , y, line] = text.position_to_coords(text.get_cursor_position());
         if (!ok) return;
-        const adjustment = this._scroll.vscroll.adjustment;
-        const page = this._textHeight();
-        // 內容剛變長時 upper 還沒更新，先放寬，否則捲動會被截斷
-        if (y + line > adjustment.upper) adjustment.upper = y + line;
-        if (y < adjustment.value) adjustment.value = y;
-        else if (y + line > adjustment.value + page) adjustment.value = y + line - page;
+        const page = this._textHeight(), top = this._entry.y + y;
+        // 內容剛變長時高度還沒更新，等排好版再捲
+        const follow = () => {
+            if (top < this._offset) this._scrollTo(top);
+            else if (top + line > this._offset + page) this._scrollTo(top + line - page);
+        };
+        follow();
+        GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            follow();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     _onTextChanged() {
