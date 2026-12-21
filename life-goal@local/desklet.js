@@ -28,6 +28,7 @@ const NODE_Y = 4;
 const DOT = 10;             // 目標左邊切換等級的小圓點
 const MIN_GOAL_WIDTH = 120;
 const FALLBACK_LEVEL = { name: "一般", color: FAINT };
+const DEFAULT_TITLE = "人生目標";     // 中間那格，可以點進去改
 const SMALL_WIDTH = 170;    // 縮小時小卡片的總寬度（字體 14px 時）
 const SMALL_PADDING = 10;
 const MOVE = 450;           // 元件移動的動畫長度（毫秒），和其他組件一樣
@@ -43,7 +44,9 @@ class LifeGoal extends Desklet.Desklet {
         this._saveTimer = 0;
         this._idleTimer = 0;
         this._capturedId = 0;
-        this._goalNodes = new Map();
+        this._goalNodes = new Map();    // 目標（和中間那格）→ 節點
+        this._title = { text: DEFAULT_TITLE, isTitle: true };
+        this._lastClick = null;     // 判斷點兩下用
         this._path = `${DATA_DIR}/goals-${deskletId}.json`;
         this._goals = this._load();
 
@@ -165,17 +168,22 @@ class LifeGoal extends Desklet.Desklet {
         this._goalNodes.clear();
         const font = `font-size: ${this.fontSize}px;`;
 
-        // 圓框和文字分開，動畫時圓框淡入，文字從小卡片的標題移過來
+        // 圓框和文字分開，動畫時圓框淡入，文字從小卡片的標題移過來。文字點一下可以改
         this._center = new St.Widget({ layout_manager: new Clutter.BinLayout() });
-        this._center.add_actor(this._tag(new St.Widget({
-            x_expand: true, y_expand: true,
-            style: "border-radius: 999px; border: 1px solid #5a5a5a; background-color: rgba(255, 255, 255, 0.08);",
-        }), "box", null));
-        this._center.add_actor(this._tag(new St.Label({
-            text: "人生目標",
-            style: font + `color: ${INK}; font-weight: bold; padding: ${NODE_Y + 3}px ${NODE_X + 5}px;`,
-        }), "text", "center"));
+        const ring = this._tag(new St.Widget({ x_expand: true, y_expand: true }), "box", null);
+        this._center.add_actor(ring);
+        const title = this._tag(this._entry(this._title, true), "text", "center");
+        title.style = font + `color: ${INK}; caret-color: ${INK}; font-weight: bold; padding: ${NODE_Y + 3}px ${NODE_X + 5}px;` +
+            `selection-background-color: #1757ac; selected-color: ${INK}; min-height: 0; min-width: ${this.fontSize}px;` +
+            "border: none; border-radius: 0; margin: 0; background-color: transparent; background-gradient-direction: none; box-shadow: none;";
+        this._center.add_actor(title);
         this._map.add_actor(this._center);
+        const restyle = () => {
+            ring.style = `border-radius: 999px; border: 1px solid ${this._editing === this._title ? ACCENT : "#5a5a5a"};` +
+                "background-color: rgba(255, 255, 255, 0.08);";
+        };
+        restyle();
+        this._goalNodes.set(this._title, { goal: this._title, actor: this._center, entry: title, restyle });
 
         this._groups = this._levelCache.map((level, index) => {
             // 外框和文字分開，動畫時外框淡入，等級名稱從小卡片那一行移過來
@@ -206,7 +214,7 @@ class LifeGoal extends Desklet.Desklet {
         this._smallBody.destroy_all_children();
         const title = Math.round(this.fontSize * 0.93), font = Math.round(this.fontSize * 0.86), gap = 2;
         this._smallBody.add_actor(this._tag(new St.Label({
-            text: "人生目標", style: `font-size: ${title}px; font-weight: bold; color: ${INK}; padding-bottom: ${gap}px;`,
+            text: this._title.text, style: `font-size: ${title}px; font-weight: bold; color: ${INK}; padding-bottom: ${gap}px;`,
         }), "text", "center"));
         this._levelCache.forEach((level, index) => {
             const goals = this._goals.filter(goal => goal.level === level.name && goal.text.trim());
@@ -240,12 +248,32 @@ class LifeGoal extends Desklet.Desklet {
         dot.connect("clicked", () => this._later(() => this._cycleLevel(goal)));
         actor.add_actor(dot);
 
-        const entry = new St.Entry({ track_hover: false, can_focus: true, hint_text: "寫下目標" });
+        const entry = this._entry(goal, false);
+        actor.add_actor(entry);
+
+        const check = new St.Button({
+            label: "✓", reactive: true, can_focus: false, y_align: Clutter.ActorAlign.START,
+            style: `padding: 0 2px; font-weight: bold; color: ${goal.done ? level.color : "#5a5a5a"};`,
+        });
+        check.connect("clicked", () => this._later(() => this._toggleDone(goal)));
+        actor.add_actor(check);
+
+        this._map.add_actor(actor);
+        const node = { goal, actor, entry, dot, check, color: level.color, restyle: () => { actor.style = this._goalStyle(goal); } };
+        this._goalNodes.set(goal, node);
+        return node;
+    }
+
+    // 目標和中間那格共用的文字框：平常不接收滑鼠，點了才開始編輯
+    _entry(goal, singleLine) {
+        const entry = new St.Entry({ track_hover: false, can_focus: true, hint_text: singleLine ? "" : "寫下目標" });
         const text = entry.clutter_text;
-        text.single_line_mode = false;
+        text.single_line_mode = singleLine;
         text.activatable = true;        // Enter 結束編輯
-        text.line_wrap = true;
-        text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
+        if (!singleLine) {
+            text.line_wrap = true;
+            text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
+        }
         text.set_text(goal.text);
         text.connect("text-changed", () => this._onTextChanged());
         text.connect("activate", () => this._later(() => this._stopEditing()));
@@ -261,19 +289,7 @@ class LifeGoal extends Desklet.Desklet {
         });
         for (const item of [entry, text]) item.reactive = false;
         text.editable = text.selectable = text.cursor_visible = false;
-        actor.add_actor(entry);
-
-        const check = new St.Button({
-            label: "✓", reactive: true, can_focus: false, y_align: Clutter.ActorAlign.START,
-            style: `padding: 0 2px; font-weight: bold; color: ${goal.done ? level.color : "#5a5a5a"};`,
-        });
-        check.connect("clicked", () => this._later(() => this._toggleDone(goal)));
-        actor.add_actor(check);
-
-        this._map.add_actor(actor);
-        const node = { goal, actor, entry, dot, check, color: level.color };
-        this._goalNodes.set(goal, node);
-        return node;
+        return entry;
     }
 
     _goalStyle(goal) {
@@ -488,10 +504,12 @@ class LifeGoal extends Desklet.Desklet {
     }
 
     // 小卡片點一下展開。展開後：點目標開始編輯，編輯中點別處結束編輯，沒在編輯時點空白處縮回小卡片
+    // 小卡片點兩下展開。展開後：點目標或中間那格開始編輯，編輯中點別處結束編輯，沒在編輯時點兩下空白處縮回
     on_desklet_clicked(event) {
         if (event.get_button() !== 1 || this._moving) return;
+        const double = this._isDoubleClick(event);
         if (!this._expanded) {
-            this._expand();
+            if (double) this._expand();
             return;
         }
         const [x, y] = event.get_coords();
@@ -504,7 +522,17 @@ class LifeGoal extends Desklet.Desklet {
             }
         }
         if (this._editing) this._stopEditing();
-        else this._collapse();
+        else if (double) this._collapse();
+    }
+
+    // 和系統設定的連點間隔、距離一樣
+    _isDoubleClick(event) {
+        const settings = Clutter.Settings.get_default(), time = event.get_time(), [x, y] = event.get_coords();
+        const last = this._lastClick;
+        const double = !!last && time - last.time <= settings.double_click_time &&
+            Math.hypot(x - last.x, y - last.y) <= settings.double_click_distance;
+        this._lastClick = double ? null : { time, x, y };
+        return double;
     }
 
     // ---- 展開和縮小 ----
@@ -618,7 +646,7 @@ class LifeGoal extends Desklet.Desklet {
             const corner = (x, y) => actor.apply_relative_transform_to_point(this._stack, new Graphene.Point3D({ x, y, z: 0 }));
             const a = corner(0, 0), b = corner(width, height);
             const part = { actor, kind, key, width, height, x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
-            if (isText) part.font = actor.get_theme_node().get_font().get_size() * part.h / height;
+            if (kind === "text") part.font = actor.get_theme_node().get_font().get_size() * part.h / height;
             parts.push(part);
         };
         walk(page);
@@ -678,7 +706,7 @@ class LifeGoal extends Desklet.Desklet {
         const text = node.entry.clutter_text;
         for (const actor of [node.entry, text]) actor.reactive = true;
         text.editable = text.selectable = text.cursor_visible = true;
-        node.actor.style = this._goalStyle(goal);
+        node.restyle();
         this._applyStyle();
         this._capturedId = global.stage.connect("captured-event", (s, e) => this._onCaptured(e));
         text.grab_key_focus();
@@ -706,7 +734,8 @@ class LifeGoal extends Desklet.Desklet {
         this._draggable.inhibit = global.settings.get_boolean("lock-desklets");
         const node = this._goalNodes.get(goal);
         const value = node ? node.entry.clutter_text.get_text().replace(/\s+/g, " ").trim() : goal.text;
-        if (value) goal.text = value;
+        if (goal.isTitle) goal.text = value || DEFAULT_TITLE;      // 清空就回到預設的字
+        else if (value) goal.text = value;
         else this._goals = this._goals.filter(item => item !== goal);
         this._save();
         this._render();
@@ -768,12 +797,13 @@ class LifeGoal extends Desklet.Desklet {
     }
 
     _load() {
-        this._saved = JSON.stringify({ goals: [] });
+        this._saved = "";
         if (!GLib.file_test(this._path, GLib.FileTest.EXISTS)) return [];
         try {
             const [, bytes] = GLib.file_get_contents(this._path);
             this._saved = new TextDecoder().decode(bytes);
-            const goals = JSON.parse(this._saved).goals;
+            const data = JSON.parse(this._saved), goals = data.goals;
+            if (typeof data.title === "string" && data.title.trim()) this._title.text = data.title.trim();
             return goals.filter(goal => goal && typeof goal.text === "string").map(goal => ({
                 id: String(goal.id || GLib.uuid_string_random()),
                 text: goal.text,
@@ -793,7 +823,7 @@ class LifeGoal extends Desklet.Desklet {
         // 還沒寫字的新目標不存
         const goals = this._goals.filter(goal => goal.text.trim())
             .map(({ id, text, level, done }) => ({ id, text: text.trim(), level, done }));
-        const data = JSON.stringify({ goals }, null, 2);
+        const data = JSON.stringify({ title: this._title.text, goals }, null, 2);
         if (data === this._saved) return;
         try {
             GLib.mkdir_with_parents(DATA_DIR, 0o700);
