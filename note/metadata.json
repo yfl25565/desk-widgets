@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "yfl25565" }],
+        "Category": "Utilities",
+        "Description": "點一下就能打字的便條，自動存檔，可以捲動，能放好幾張",
+        "Icon": "knotes",
+        "Id": "io.github.yfl25565.desknote",
+        "License": "MIT",
+        "Name": "桌面便條",
+        "Version": "1.0",
+        "Website": "https://github.com/yfl25565/desk-widgets-kde"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- 便條的內容，每張便條各自存在 Plasma 的設定裡 -->
+    <entry name="text" type="String"><default></default></entry>
+    <entry name="fontSize" type="Int"><default>14</default></entry>
+    <entry name="noteWidth" type="Int"><default>240</default></entry>
+    <entry name="noteHeight" type="Int"><default>240</default></entry>
+    <entry name="opacity" type="Double"><default>0.9</default></entry>
+  </group>
+</kcfg>

@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "yfl25565" }],
+        "Category": "System Information",
+        "Description": "Claude 訂閱額度和這台電腦上 Claude Code 的 token 用量。個人作品，不是 Anthropic 的官方產品",
+        "Icon": "office-chart-bar",
+        "Id": "io.github.yfl25565.claudeusage",
+        "License": "MIT",
+        "Name": "Claude 用量",
+        "Version": "1.0",
+        "Website": "https://github.com/yfl25565/desk-widgets-kde"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
