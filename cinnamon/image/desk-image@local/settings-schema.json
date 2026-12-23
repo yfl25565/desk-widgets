@@ -1,0 +1,134 @@
+{
+    "path": {
+        "type": "entry",
+        "default": "",
+        "description": "圖片或資料夾路徑",
+        "tooltip": "例如 ~/圖片/cat.png。填資料夾的話，會輪流播放裡面所有圖片"
+    },
+    "pick": {
+        "type": "button",
+        "description": "選擇圖片（可多選）",
+        "callback": "onPick",
+        "tooltip": "取代目前的圖片。選兩張以上會自動輪流播放"
+    },
+    "add": {
+        "type": "button",
+        "description": "加入更多圖片（可多選）",
+        "callback": "onAdd",
+        "tooltip": "保留目前的圖片，再加上新選的"
+    },
+    "browse-folder": {
+        "type": "filechooser",
+        "select-dir": true,
+        "default": "",
+        "description": "選一個資料夾"
+    },
+    "images": {
+        "type": "list",
+        "description": "其他圖片（和上面的一起輪流播放）",
+        "columns": [
+            {
+                "id": "file",
+                "title": "圖片",
+                "type": "file"
+            }
+        ],
+        "default": []
+    },
+    "interval": {
+        "type": "spinbutton",
+        "default": 10,
+        "min": 1,
+        "max": 86400,
+        "step": 1,
+        "units": "秒",
+        "description": "幻燈片每張停留",
+        "tooltip": "有兩張以上的圖片才會播放"
+    },
+    "jitter": {
+        "type": "spinbutton",
+        "default": 0,
+        "min": 0,
+        "max": 3600,
+        "step": 0.1,
+        "units": "秒",
+        "description": "停留時間隨機加減最多",
+        "tooltip": "每張圖片都會在這個範圍內隨機多停或少停一點，最短 1 秒。0 是固定秒數"
+    },
+    "shuffle": {
+        "type": "switch",
+        "default": false,
+        "description": "幻燈片隨機順序"
+    },
+    "blur-fill": {
+        "type": "switch",
+        "default": true,
+        "description": "空的部分用模糊背景填滿",
+        "tooltip": "用同一張圖放大模糊後墊在後面。關掉的話，空的部分是透明的。只有一張去背的圖片時不會填"
+    },
+    "width": {
+        "type": "spinbutton",
+        "default": 300,
+        "min": 40,
+        "max": 3840,
+        "step": 10,
+        "units": "px",
+        "description": "寬度",
+        "tooltip": "高度會依照圖片比例調整"
+    },
+    "max-height": {
+        "type": "spinbutton",
+        "default": 0,
+        "min": 0,
+        "max": 3840,
+        "step": 10,
+        "units": "px",
+        "description": "最大高度",
+        "tooltip": "直式圖片太高時會縮小到這個高度以內，不會裁切。播放幻燈片時，組件大小固定為最高的那張，其他圖片置中。0 代表不限制"
+    },
+    "expandable": {
+        "type": "switch",
+        "default": false,
+        "description": "點一下展開",
+        "tooltip": "點一下放大，再點一下或閒置時縮回原本的寬度。關閉時，有多張圖片的話點一下換下一張"
+    },
+    "expanded-width": {
+        "type": "spinbutton",
+        "default": 800,
+        "min": 40,
+        "max": 3840,
+        "step": 20,
+        "units": "px",
+        "description": "展開後的寬度",
+        "tooltip": "超過螢幕時會自動縮到放得下",
+        "dependency": "expandable"
+    },
+    "idle-seconds": {
+        "type": "spinbutton",
+        "default": 10,
+        "min": 0,
+        "max": 3600,
+        "step": 5,
+        "units": "秒",
+        "description": "閒置多久縮回",
+        "tooltip": "滑鼠沒有在圖片上移動就算閒置。0 代表不自動縮回",
+        "dependency": "expandable"
+    },
+    "radius": {
+        "type": "spinbutton",
+        "default": 12,
+        "min": 0,
+        "max": 200,
+        "step": 2,
+        "units": "px",
+        "description": "圓角"
+    },
+    "opacity": {
+        "type": "scale",
+        "default": 1.0,
+        "min": 0.1,
+        "max": 1.0,
+        "step": 0.05,
+        "description": "不透明度"
+    }
+}

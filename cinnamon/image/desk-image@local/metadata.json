@@ -1,0 +1,9 @@
+{
+    "uuid": "desk-image@local",
+    "name": "桌面圖片",
+    "description": "在桌面上顯示圖片或播放幻燈片，可以放很多個",
+    "icon": "image-x-generic",
+    "version": "1.0",
+    "max-instances": "50",
+    "prevent-decorations": true
+}
