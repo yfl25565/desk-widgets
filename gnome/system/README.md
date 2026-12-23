@@ -1,6 +1,6 @@
 # 系統狀態（GNOME 版）
 
-在 GNOME 桌面上顯示 CPU、記憶體、溫度、網速、電量和磁碟。這是 [Cinnamon 版](https://github.com/yfl25565/desk-system-desklet) 的 GNOME Shell 擴充功能版本，內容和操作都一樣。
+在 GNOME 桌面上顯示 CPU、記憶體、溫度、網速、電量和磁碟。這是 [Cinnamon 版](../../cinnamon/system) 的 GNOME Shell 擴充功能版本，內容和操作都一樣。
 
 ## 功能
 
@@ -18,8 +18,8 @@
 需要 GNOME 50 或 51（Ubuntu 26.04、26.10）。
 
 ```bash
-git clone https://github.com/yfl25565/desk-system-gnome.git
-cd desk-system-gnome
+git clone https://github.com/yfl25565/desk-widgets.git
+cd desk-widgets
 ./install.sh
 ```
 
@@ -55,4 +55,4 @@ cd desk-system-gnome
 
 ## 授權
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

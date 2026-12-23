@@ -8,7 +8,7 @@
         "License": "MIT",
         "Name": "人生目標",
         "Version": "1.0",
-        "Website": "https://github.com/yfl25565/desk-widgets-kde"
+        "Website": "https://github.com/yfl25565/desk-widgets"
     },
     "KPackageStructure": "Plasma/Applet",
     "X-Plasma-API-Minimum-Version": "6.0"

@@ -6,6 +6,7 @@ uuid=desk-system@yfl25565.github.io
 schema=org.gnome.shell.extensions.desk-system
 dest="$HOME/.local/share/gnome-shell/extensions/$uuid"
 src="$(cd "$(dirname "$0")" && pwd)/$uuid"
+shared="$(cd "$(dirname "$0")/../../shared" && pwd)"
 
 if [ "${1:-}" = --remove ]; then
     gnome-extensions disable "$uuid" 2>/dev/null || true
@@ -25,7 +26,7 @@ fi
 known=false
 gnome-extensions info "$uuid" >/dev/null 2>&1 && known=true
 mkdir -p "$dest/schemas"
-cp "$src"/*.js "$src"/*.py "$src"/metadata.json "$dest/"
+cp "$src"/*.js "$src"/metadata.json "$shared/procs.py" "$dest/"
 cp "$src"/schemas/*.xml "$dest/schemas/"
 glib-compile-schemas "$dest/schemas"
 

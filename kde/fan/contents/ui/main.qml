@@ -77,7 +77,7 @@ PlasmoidItem {
                 note = null;
             } else {
                 // 126 是使用者取消授權，127 是沒有授權
-                note = [code === 126 || code === 127 ? "沒有切換權限，請執行 sudo fan/setup/setup.sh" : err.trim() || "切換失敗", true];
+                note = [code === 126 || code === 127 ? "沒有切換權限，請執行 sudo shared/fan/setup.sh" : err.trim() || "切換失敗", true];
             }
             read();
         });
@@ -94,7 +94,7 @@ PlasmoidItem {
     function message() {
         if (!loaded) return " ";
         if (!fan) return "這台電腦沒有 ThinkPad 的風扇介面";
-        if (!fan.control || !hasHelper) return "風扇控制還沒開啟，請執行 sudo fan/setup/setup.sh";
+        if (!fan.control || !hasHelper) return "風扇控制還沒開啟，請執行 sudo shared/fan/setup.sh";
         return note ? note[0] : " ";        // 留著這一行，大小才不會跳動
     }
 

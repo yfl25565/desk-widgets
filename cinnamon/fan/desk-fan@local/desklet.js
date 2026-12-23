@@ -133,7 +133,7 @@ class DeskFan extends Desklet.Desklet {
             } else {
                 // 126 是使用者取消授權，127 是沒有授權
                 const status = p.get_exit_status();
-                this._fail(status === 126 || status === 127 ? "沒有切換權限，請執行 sudo ./setup.sh" : error.trim() || "切換失敗");
+                this._fail(status === 126 || status === 127 ? "沒有切換權限，請執行 sudo shared/fan/setup.sh" : error.trim() || "切換失敗");
             }
             this._update();
         });
@@ -242,7 +242,7 @@ class DeskFan extends Desklet.Desklet {
 
         let note = this._note;
         if (!fan) note = ["這台電腦沒有 ThinkPad 的風扇介面", true];
-        else if (!fan.control) note = ["風扇控制還沒開啟，請執行 sudo ./setup.sh", true];
+        else if (!fan.control) note = ["風扇控制還沒開啟，請執行 sudo shared/fan/setup.sh", true];
         this._message.text = note ? note[0] : " ";     // 留著這一行，大小才不會跳動
     }
 

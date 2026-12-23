@@ -1,6 +1,6 @@
 # KDE 桌面組件
 
-KDE Plasma 6 的深色桌面組件，從我的 Cinnamon 桌面小工具移植過來，一個 repo 裡有 8 個：
+KDE Plasma 6 的深色桌面組件，從 [Cinnamon 版](../cinnamon)移植過來，這裡有 8 個：
 
 | 組件 | 名稱 | 內容 |
 |---|---|---|
@@ -22,8 +22,8 @@ KDE Plasma 6 的深色桌面組件，從我的 Cinnamon 桌面小工具移植過
 ## 安裝
 
 ```bash
-git clone https://github.com/yfl25565/desk-widgets-kde.git
-cd desk-widgets-kde
+git clone https://github.com/yfl25565/desk-widgets.git
+cd desk-widgets
 ./install.sh
 ```
 
@@ -53,13 +53,13 @@ systemctl --user restart plasma-plasmashell
 切換風扇需要 root 權限，第一次用之前要開啟 ThinkPad 的風扇控制（只需要一次）：
 
 ```bash
-sudo fan/setup/setup.sh
+sudo shared/fan/setup.sh
 ```
 
 它會裝一個只能設定風扇等級的小程式 `/usr/local/libexec/desk-fan` 和對應的 polkit 規則，並開啟 `thinkpad_acpi` 的 `fan_control`。切換時會跳出密碼視窗。不想用了：
 
 ```bash
-sudo fan/setup/setup.sh --remove
+sudo shared/fan/setup.sh --remove
 ```
 
 ## 各組件的說明
@@ -74,4 +74,4 @@ sudo fan/setup/setup.sh --remove
 
 ## 授權
 
-[MIT](LICENSE)
+[MIT](../LICENSE)

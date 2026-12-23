@@ -2,13 +2,13 @@
 
 放在 Windows 桌面上的小卡片，顯示 CPU、記憶體、溫度、網速、電量和磁碟空間。
 
-從 [Linux Mint 版](https://github.com/yfl25565/desk-system-desklet)移植過來，外觀和操作一樣。
+從 [Linux Mint 版](../../cinnamon/system)移植過來，外觀和操作一樣。
 
 ## 安裝
 
 需要 Windows 10（1903 以後）或 Windows 11。
 
-1. 到 [Releases](https://github.com/yfl25565/desk-system-windows/releases/latest) 下載 `DeskSystemSetup.exe`
+1. 到 [Releases](https://github.com/yfl25565/desk-widgets/releases?q=windows) 下載 `DeskSystemSetup.exe`
 2. 執行它，不需要系統管理員權限
 3. 想看 CPU 各核心等溫度的話，在安裝程式勾選「讀取更多溫度」（見下面的說明）
 
@@ -48,14 +48,14 @@
 
 ## 自己編譯
 
-需要 .NET SDK；做安裝程式還需要 [Inno Setup](https://jrsoftware.org/isinfo.php)。
+在 `windows/system` 資料夾裡編譯，需要 .NET SDK；做安裝程式還需要 [Inno Setup](https://jrsoftware.org/isinfo.php)。
 
 ```powershell
 dotnet build src/DeskSystem.csproj -c Release
 ```
 
-每次推送都會由 GitHub Actions 在 Windows 上編譯並執行測試，步驟在 [build.yml](.github/workflows/build.yml)。
+改到 `windows/` 的推送都會由 GitHub Actions 在 Windows 上編譯並執行測試，步驟在 [windows.yml](../../.github/workflows/windows.yml)。推送 `windows-v1.2.3` 這樣的標籤就會發布新版。
 
 ## 授權
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

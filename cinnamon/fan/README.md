@@ -16,11 +16,13 @@
 
 ## 安裝
 
+其他組件和 KDE、GNOME、Windows 版見 [desk-widgets](../../README.md)，`./install.sh` 不加名稱會裝全部。
+
 ```bash
-git clone https://github.com/yfl25565/desk-fan-desklet.git
-cd desk-fan-desklet
-./install.sh
-sudo ./setup.sh
+git clone https://github.com/yfl25565/desk-widgets.git
+cd desk-widgets
+./install.sh fan
+sudo shared/fan/setup.sh
 ```
 
 `install.sh` 把組件放上桌面。`setup.sh` 只要執行一次，它會：
@@ -32,8 +34,8 @@ sudo ./setup.sh
 移除：
 
 ```bash
-sudo ./setup.sh --remove
-./install.sh --remove
+sudo shared/fan/setup.sh --remove
+./install.sh --remove fan
 ```
 
 ## 注意
@@ -44,4 +46,4 @@ sudo ./setup.sh --remove
 
 ## 授權
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

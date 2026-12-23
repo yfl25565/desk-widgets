@@ -24,20 +24,22 @@ Cinnamon 桌面上的簡單時鐘，文字會自動配合框的大小。
 
 ## 安裝
 
+其他組件和 KDE、GNOME、Windows 版見 [desk-widgets](../../README.md)，`./install.sh` 不加名稱會裝全部。
+
 需要 Linux Mint 的 Cinnamon 桌面（在 Mint 22.3、Cinnamon 6.6、X11 上開發和使用）。
 
 ```bash
-git clone https://github.com/yfl25565/desk-clock-desklet.git
-cd desk-clock-desklet
-./install.sh
+git clone https://github.com/yfl25565/desk-widgets.git
+cd desk-widgets
+./install.sh clock
 ```
 
-更新時 `git pull` 後再執行一次 `./install.sh`，設定會保留。
+更新時 `git pull` 後再執行一次 `./install.sh clock`，設定會保留。
 
 移除（設定也會一起刪掉）：
 
 ```bash
-./install.sh --remove
+./install.sh --remove clock
 ```
 
 裝好後可以直接拖曳。在組件上按右鍵可以打開設定。
@@ -50,4 +52,4 @@ cd desk-clock-desklet
 
 ## 授權
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

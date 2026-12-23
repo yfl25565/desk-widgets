@@ -1,11 +1,34 @@
 #!/bin/bash
-# ./install.sh           安裝或更新
-# ./install.sh --remove  移除
+# 安裝 Cinnamon 桌面組件。
+#   ./install.sh                  全部安裝（已經裝過的會更新，設定保留）
+#   ./install.sh clock weather    只裝這幾個
+#   ./install.sh --remove [名稱]   移除全部或這幾個（設定也會一起刪掉）
 set -euo pipefail
-uuid=claude-usage@local
-pos=1580:470      # 第一次安裝時放在桌面的哪裡
-dest="$HOME/.local/share/cinnamon/desklets/$uuid"
-src="$(cd "$(dirname "$0")" && pwd)/$uuid"
+here="$(cd "$(dirname "$0")" && pwd)"
+shared="$here/../shared"
+ALL=(clock system weather note image fan claude-usage life-goal)
+
+# 名稱 → uuid 和第一次安裝時放在桌面的哪裡
+declare -A UUID=([clock]=desk-clock@local [system]=desk-system@local [weather]=desk-weather@local [note]=desk-note@local
+    [image]=desk-image@local [fan]=desk-fan@local [claude-usage]=claude-usage@local [life-goal]=life-goal@local)
+declare -A POS=([clock]=925:25 [system]=325:350 [weather]=25:350 [note]=1240:470
+    [image]=1560:470 [fan]=1550:500 [claude-usage]=1580:470 [life-goal]=625:650)
+# 共用的檔案，安裝時複製進組件裡
+declare -A EXTRA=([system]=procs.py [claude-usage]=usage.py)
+
+remove=false
+if [ "${1:-}" = --remove ]; then
+    remove=true
+    shift
+fi
+widgets=("$@")
+[ ${#widgets[@]} -eq 0 ] && widgets=("${ALL[@]}")
+for name in "${widgets[@]}"; do
+    if [ -z "${UUID[$name]:-}" ]; then
+        echo "沒有這個組件：$name（可以用：${ALL[*]}）" >&2
+        exit 1
+    fi
+done
 
 set_enabled() {
     python3 - "$uuid" "$1" "$pos" <<'PY'
@@ -24,14 +47,6 @@ elif action == "remove" and mine:
 Gio.Settings.sync()
 PY
 }
-
-if [ "${1:-}" = --remove ]; then
-    set_enabled remove
-    rm -rf "$dest" "$HOME/.config/cinnamon/spices/$uuid"
-    rm -rf "$HOME/.cache/claude-usage-desklet"
-    echo "已移除"
-    exit
-fi
 
 # Cinnamon 升級設定時，會把剛好等於上下限的值（例如圓角 0）重設成預設值，所以更新後要還原
 settings() {
@@ -107,17 +122,51 @@ sys.exit(1)
 PY
 }
 
-backup="$(mktemp)"
-trap 'rm -f "$backup"' EXIT
-settings save "$backup"
-mkdir -p "$dest"
-cp "$src"/* "$dest/"
-if gsettings get org.cinnamon enabled-desklets | grep -q "'$uuid:"; then
-    # 已經在桌面上：重新載入新版
-    reload
-    settings restore "$backup"
-else
-    # 加進清單後 Cinnamon 會自己載入
-    set_enabled add
+
+remove_one() {
+    if ! [ -d "$dest" ]; then
+        echo "$name 本來就沒裝"
+        return
+    fi
+    set_enabled remove
+    rm -rf "$dest" "$HOME/.config/cinnamon/spices/$uuid"
+    case $name in
+        note) echo "已移除 note，便條內容保留在 ~/.local/share/desk-note" ;;
+        life-goal) echo "已移除 life-goal，目標內容保留在 ~/.local/share/life-goal" ;;
+        claude-usage) rm -rf "$HOME/.cache/claude-usage-desklet"; echo "已移除 claude-usage" ;;
+        *) echo "已移除 $name" ;;
+    esac
+}
+
+install_one() {
+    local src="$here/$name/$uuid" backup
+    backup="$(mktemp)"
+    settings save "$backup"
+    mkdir -p "$dest"
+    cp "$src"/* "$dest/"
+    [ -z "${EXTRA[$name]:-}" ] || cp "$shared/${EXTRA[$name]}" "$dest/"
+    if gsettings get org.cinnamon enabled-desklets | grep -q "'$uuid:"; then
+        # 已經在桌面上：重新載入新版
+        reload
+        settings restore "$backup"
+        echo "已更新 $name"
+    else
+        # 加進清單後 Cinnamon 會自己載入
+        set_enabled add
+        echo "已安裝 $name，可以拖曳"
+    fi
+    rm -f "$backup"
+}
+
+for name in "${widgets[@]}"; do
+    uuid=${UUID[$name]}
+    pos=${POS[$name]}
+    dest="$HOME/.local/share/cinnamon/desklets/$uuid"
+    if $remove; then remove_one; else install_one; fi
+done
+
+if ! $remove && [[ " ${widgets[*]} " == *" fan "* ]]; then
+    echo
+    echo "風扇組件第一次用之前，要先開啟風扇控制（只需要一次）："
+    echo "  sudo $(cd "$shared" && pwd)/fan/setup.sh"
 fi
-echo "已安裝到桌面，可以拖曳"
