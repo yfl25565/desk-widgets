@@ -1,0 +1,9 @@
+{
+    "uuid": "desk-clock@local",
+    "name": "桌面時鐘",
+    "description": "顯示時間和日期，文字會自動配合框的大小",
+    "icon": "preferences-system-time",
+    "version": "1.0",
+    "max-instances": "20",
+    "prevent-decorations": true
+}

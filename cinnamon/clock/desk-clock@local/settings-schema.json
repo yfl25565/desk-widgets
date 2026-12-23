@@ -1,0 +1,62 @@
+{
+    "use-24h": {
+        "type": "switch",
+        "default": true,
+        "description": "24 小時制"
+    },
+    "show-seconds": {
+        "type": "switch",
+        "default": false,
+        "description": "顯示秒數"
+    },
+    "date-style": {
+        "type": "combobox",
+        "default": "short",
+        "description": "日期",
+        "options": {
+            "12月5日 星期六": "short",
+            "2026年12月5日 星期六": "long",
+            "2026/12/05（六）": "slash",
+            "2026-12-05": "iso",
+            "不顯示": "none"
+        }
+    },
+    "width": {
+        "type": "spinbutton",
+        "default": 300,
+        "min": 100,
+        "max": 1600,
+        "step": 10,
+        "units": "px",
+        "description": "寬度"
+    },
+    "height": {
+        "type": "spinbutton",
+        "default": 150,
+        "min": 40,
+        "max": 900,
+        "step": 10,
+        "units": "px",
+        "description": "高度",
+        "tooltip": "文字會自動放大或縮小到剛好放得下"
+    },
+    "time-color": {
+        "type": "colorchooser",
+        "default": "#efefef",
+        "description": "時間顏色"
+    },
+    "date-color": {
+        "type": "colorchooser",
+        "default": "#9c9c9c",
+        "description": "日期和秒數顏色"
+    },
+    "opacity": {
+        "type": "scale",
+        "default": 0.9,
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.05,
+        "description": "背景不透明度",
+        "tooltip": "調到 0 就只剩文字"
+    }
+}
