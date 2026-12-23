@@ -1,0 +1,9 @@
+{
+    "uuid": "desk-fan@local",
+    "name": "風扇檔位",
+    "description": "顯示 ThinkPad 的風扇轉速和 CPU 溫度，點一下切換檔位",
+    "icon": "preferences-system",
+    "version": "1.0",
+    "max-instances": "1",
+    "prevent-decorations": true
+}
