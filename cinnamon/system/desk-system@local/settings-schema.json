@@ -1,0 +1,18 @@
+{
+    "interval": {
+        "type": "spinbutton", "default": 2, "min": 1, "max": 60, "step": 1, "units": "秒",
+        "description": "更新間隔"
+    },
+    "hot": {
+        "type": "spinbutton", "default": 85, "min": 50, "max": 110, "step": 1, "units": "°C",
+        "description": "溫度超過多少時提醒"
+    },
+    "scale": {
+        "type": "scale", "default": 1.0, "min": 0.8, "max": 2.0, "step": 0.1,
+        "description": "大小"
+    },
+    "opacity": {
+        "type": "scale", "default": 0.9, "min": 0.3, "max": 1.0, "step": 0.05,
+        "description": "背景不透明度"
+    }
+}

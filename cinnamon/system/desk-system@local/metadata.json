@@ -1,0 +1,9 @@
+{
+    "uuid": "desk-system@local",
+    "name": "系統狀態",
+    "description": "顯示 CPU、記憶體、溫度、網路、電量和磁碟，點一下放大看哪個程式在吃資源",
+    "icon": "utilities-system-monitor",
+    "version": "1.0",
+    "max-instances": "5",
+    "prevent-decorations": true
+}
