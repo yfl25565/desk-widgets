@@ -1,0 +1,5 @@
+bin/
+obj/
+out/
+*.user
+installer/ChineseTraditional.isl
