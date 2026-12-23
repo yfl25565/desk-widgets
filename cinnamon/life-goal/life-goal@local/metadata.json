@@ -1,0 +1,9 @@
+{
+    "uuid": "life-goal@local",
+    "name": "人生目標",
+    "description": "心智圖式的人生目標，依輕重分級，等級可以自己設定",
+    "icon": "starred",
+    "version": "1.0",
+    "max-instances": "10",
+    "prevent-decorations": true
+}
