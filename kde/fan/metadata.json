@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "yfl25565" }],
+        "Category": "System Information",
+        "Description": "ThinkPad 風扇的轉速，可以切換自動、1–7 檔和全速，太熱時自動改回自動",
+        "Icon": "fan",
+        "Id": "io.github.yfl25565.deskfan",
+        "License": "MIT",
+        "Name": "風扇",
+        "Version": "1.0",
+        "Website": "https://github.com/yfl25565/desk-widgets-kde"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

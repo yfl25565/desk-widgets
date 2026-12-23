@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "yfl25565" }],
+        "Category": "System Information",
+        "Description": "CPU、記憶體、溫度、網路、電量和磁碟，點一下打開各感測器、網路卡和最吃資源的程式",
+        "Icon": "utilities-system-monitor",
+        "Id": "io.github.yfl25565.desksystem",
+        "License": "MIT",
+        "Name": "系統狀態",
+        "Version": "1.0",
+        "Website": "https://github.com/yfl25565/desk-widgets-kde"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

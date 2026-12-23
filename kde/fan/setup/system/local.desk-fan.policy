@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- 讓正在使用這台電腦的人不必輸入密碼就能切換風扇檔位，只限 /usr/local/libexec/desk-fan -->
+<policyconfig>
+  <action id="local.desk-fan.set">
+    <description>切換風扇檔位</description>
+    <message>切換風扇檔位需要授權</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/libexec/desk-fan</annotate>
+  </action>
+</policyconfig>

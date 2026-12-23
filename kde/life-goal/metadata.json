@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "yfl25565" }],
+        "Category": "Utilities",
+        "Description": "把人生目標依輕重分級排成心智圖，可以直接在上面新增、修改、標記完成",
+        "Icon": "view-list-tree",
+        "Id": "io.github.yfl25565.lifegoal",
+        "License": "MIT",
+        "Name": "人生目標",
+        "Version": "1.0",
+        "Website": "https://github.com/yfl25565/desk-widgets-kde"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

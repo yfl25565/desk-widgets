@@ -1,0 +1,19 @@
+#!/bin/sh
+# 切換 ThinkPad 風扇檔位，由桌面組件透過 pkexec 以 root 執行。
+# 只接受 auto、1–7、full-speed；不接受 0，避免風扇被關掉。
+# 同時設定 120 秒的看門狗：組件停止更新（當掉、登出）時，韌體會自動改回 auto。
+set -e
+FAN=/proc/acpi/ibm/fan
+
+case "$1" in
+    auto|full-speed|1|2|3|4|5|6|7) ;;
+    *) echo "用法：desk-fan auto|1-7|full-speed" >&2; exit 2 ;;
+esac
+
+if ! grep -q '^commands:' "$FAN"; then
+    echo "風扇控制沒有開啟（thinkpad_acpi fan_control=1）" >&2
+    exit 3
+fi
+
+printf 'watchdog 120\n' > "$FAN"
+printf 'level %s\n' "$1" > "$FAN"

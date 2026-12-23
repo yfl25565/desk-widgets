@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "yfl25565" }],
+        "Category": "Environment and Weather",
+        "Description": "現在的天氣和未來 5 天，點一下打開逐時圖、7 天預報和日月資料。資料來自 Open-Meteo",
+        "Icon": "weather-few-clouds",
+        "Id": "io.github.yfl25565.deskweather",
+        "License": "MIT",
+        "Name": "天氣",
+        "Version": "1.0",
+        "Website": "https://github.com/yfl25565/desk-widgets-kde"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

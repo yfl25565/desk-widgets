@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "yfl25565" }],
+        "Category": "Graphics",
+        "Description": "在桌面放一張圖片、幾張圖片或整個資料夾輪流播放，空白處用模糊的背景填滿",
+        "Icon": "image-x-generic",
+        "Id": "io.github.yfl25565.deskimage",
+        "License": "MIT",
+        "Name": "桌面圖片",
+        "Version": "1.0",
+        "Website": "https://github.com/yfl25565/desk-widgets-kde"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
