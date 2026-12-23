@@ -1,0 +1,9 @@
+{
+    "uuid": "claude-usage@local",
+    "name": "Claude 用量",
+    "description": "顯示 Claude 訂閱額度與 Claude Code 的 token 用量",
+    "icon": "utilities-system-monitor",
+    "version": "1.0",
+    "max-instances": "1",
+    "prevent-decorations": true
+}

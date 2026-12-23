@@ -1,0 +1,23 @@
+{
+    "refresh-minutes": {
+        "type": "spinbutton", "default": 5, "min": 2, "max": 60, "step": 1,
+        "units": "分鐘", "description": "更新間隔"
+    },
+    "cli-refresh": {
+        "type": "switch", "default": true,
+        "description": "登入過期時，自動執行 claude 更新登入",
+        "tooltip": "執行 claude -p /usage。這是 CLI 的本地指令，不消耗額度。"
+    },
+    "show-tokens": {
+        "type": "switch", "default": true,
+        "description": "顯示本機 Claude Code 的 token 統計"
+    },
+    "scale": {
+        "type": "scale", "default": 1.0, "min": 0.8, "max": 2.0, "step": 0.1,
+        "description": "大小"
+    },
+    "opacity": {
+        "type": "scale", "default": 0.9, "min": 0.3, "max": 1.0, "step": 0.05,
+        "description": "背景不透明度"
+    }
+}
