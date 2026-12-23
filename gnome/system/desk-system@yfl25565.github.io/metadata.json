@@ -1,0 +1,9 @@
+{
+    "uuid": "desk-system@yfl25565.github.io",
+    "name": "系統狀態",
+    "description": "在桌面上顯示 CPU、記憶體、溫度、網路、電量和磁碟，點一下放大看哪個程式在吃資源",
+    "shell-version": ["50", "51"],
+    "settings-schema": "org.gnome.shell.extensions.desk-system",
+    "url": "https://github.com/yfl25565/desk-system-gnome",
+    "version-name": "1.0"
+}

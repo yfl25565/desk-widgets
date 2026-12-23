@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.desk-system" path="/org/gnome/shell/extensions/desk-system/">
+    <key name="interval" type="i">
+      <default>2</default>
+      <range min="1" max="60"/>
+      <summary>更新間隔（秒）</summary>
+    </key>
+    <key name="hot" type="i">
+      <default>85</default>
+      <range min="50" max="110"/>
+      <summary>溫度超過多少時提醒（°C）</summary>
+    </key>
+    <key name="scale" type="d">
+      <default>1.0</default>
+      <range min="0.8" max="2.0"/>
+      <summary>大小</summary>
+    </key>
+    <key name="opacity" type="d">
+      <default>0.9</default>
+      <range min="0.3" max="1.0"/>
+      <summary>背景不透明度</summary>
+    </key>
+    <key name="position" type="ai">
+      <default>[-1, -1]</default>
+      <summary>卡片在桌面上的位置 [x, y]，-1 代表還沒放過</summary>
+    </key>
+  </schema>
+</schemalist>
