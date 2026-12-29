@@ -11,7 +11,7 @@
 | 圖片 | [✓](cinnamon/image) | [✓](kde) | | |
 | 風扇（ThinkPad） | [✓](cinnamon/fan) | [✓](kde) | | |
 | Claude 用量 | [✓](cinnamon/claude-usage) | [✓](kde) | | |
-| 人生目標 | [✓](cinnamon/life-goal) | [✓](kde) | | |
+| 人生目標 | [✓](cinnamon/clock)（在時鐘裡） | [✓](kde) | | |
 
 點 ✓ 看那個版本的說明。Claude 用量是個人作品，不是 Anthropic 的官方產品。
 
@@ -25,7 +25,7 @@ cd desk-widgets
 ./install.sh
 ```
 
-- 只裝其中幾個（Cinnamon、KDE）：`./install.sh clock weather`，名稱是 `clock` `system` `weather` `note` `image` `fan` `claude-usage` `life-goal`
+- 只裝其中幾個（Cinnamon、KDE）：`./install.sh clock weather`，名稱是 `clock` `system` `weather` `note` `image` `fan` `claude-usage`，KDE 還有 `life-goal`
 - 更新：`git pull` 後再執行一次，設定會保留
 - 移除：`./install.sh --remove`，或 `./install.sh --remove fan` 只移除一個
 - 風扇第一次用之前，要先開啟風扇控制（只需要一次）：`sudo shared/fan/setup.sh`

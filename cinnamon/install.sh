@@ -6,8 +6,9 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 shared="$here/../shared"
-ALL=(clock system weather note image fan claude-usage life-goal)
+ALL=(clock system weather note image fan claude-usage)
 
+# life-goal 已經併進時鐘，留在這裡只是為了能移除以前裝的
 # 名稱 → uuid 和第一次安裝時放在桌面的哪裡
 declare -A UUID=([clock]=desk-clock@local [system]=desk-system@local [weather]=desk-weather@local [note]=desk-note@local
     [image]=desk-image@local [fan]=desk-fan@local [claude-usage]=claude-usage@local [life-goal]=life-goal@local)
@@ -23,6 +24,10 @@ if [ "${1:-}" = --remove ]; then
 fi
 widgets=("$@")
 [ ${#widgets[@]} -eq 0 ] && widgets=("${ALL[@]}")
+if ! $remove && [[ " ${widgets[*]} " == *" life-goal "* ]]; then
+    echo "人生目標已經併進時鐘，請改裝 clock" >&2
+    exit 1
+fi
 for name in "${widgets[@]}"; do
     if [ -z "${UUID[$name]:-}" ]; then
         echo "沒有這個組件：$name（可以用：${ALL[*]}）" >&2
@@ -164,6 +169,12 @@ for name in "${widgets[@]}"; do
     dest="$HOME/.local/share/cinnamon/desklets/$uuid"
     if $remove; then remove_one; else install_one; fi
 done
+
+if ! $remove && [[ " ${widgets[*]} " == *" clock "* ]] && [ -d "$HOME/.local/share/cinnamon/desklets/life-goal@local" ]; then
+    echo
+    echo "人生目標已經併進時鐘（點一下時鐘 →「人生目標」），原本的目標和分類會自動接著用。舊的卡片可以移除："
+    echo "  $here/install.sh --remove life-goal"
+fi
 
 if ! $remove && [[ " ${widgets[*]} " == *" fan "* ]]; then
     echo
