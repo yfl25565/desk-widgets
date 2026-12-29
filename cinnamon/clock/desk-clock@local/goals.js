@@ -582,7 +582,7 @@ var Goals = class {
 
     // 圓點、文字（下面一行是時間點）、日曆按鈕、勾勾
     _goalNode(goal, level, depth) {
-        const actor = this.host._tag(new St.BoxLayout({ style: this._goalStyle(goal) }), "box", null);
+        const actor = this.host._tag(new St.BoxLayout({ style: this._goalStyle(goal) }), "text", "goal " + goal.id, true);    // 和小卡片上的同一個目標對應
         // 子目標跟著上層的等級，圓點小一點，不能按
         const dot = depth ? new St.Widget({ style: `width: 6px; height: 6px; border-radius: 3px; background-color: ${level.color}; margin: ${Math.round(this.host.goalFont * 0.7 - 3)}px 2px 0;` }) : this._press(new St.Widget({ width: DOT, height: DOT, style: `border-radius: ${DOT / 2}px; background-color: ${level.color};` }),
             `padding: 0; border: none; margin-top: ${Math.round(this.host.goalFont * 0.7 - DOT / 2)}px;`, () => this._cycleLevel(goal));
@@ -790,7 +790,7 @@ var Goals = class {
     // 內容超出高度才出現；滑鼠移上來時明顯一點
     _updateBar() {
         const range = this._range(), track = this._pageHeight();
-        this._bar.visible = range > 0;
+        this._bar.visible = this._clip.clip_to_allocation = range > 0;    // 放得下就不裁，展開時節點才能從外面移進來
         if (range <= 0) return;
         const height = Math.max(20, Math.round(track * track / (track + range)));
         this._bar.height = height;
