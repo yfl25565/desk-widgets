@@ -36,13 +36,13 @@
     },
     "height": {
         "type": "spinbutton",
-        "default": 150,
+        "default": 270,
         "min": 40,
         "max": 900,
         "step": 10,
         "units": "px",
         "description": "高度",
-        "tooltip": "文字會自動放大或縮小到剛好放得下"
+        "tooltip": "高 200、寬 240 以上會多顯示本週、接下來的目標和事項；更小時只有時間和日期"
     },
     "time-color": {
         "type": "colorchooser",
@@ -122,6 +122,16 @@
         "units": "px",
         "description": "心智圖的字體大小"
     },
+    "goal-width": {
+        "type": "spinbutton",
+        "default": 640,
+        "min": 300,
+        "max": 1600,
+        "step": 20,
+        "units": "px",
+        "description": "心智圖的寬度",
+        "tooltip": "超出螢幕的話會自動縮窄"
+    },
     "goal-height": {
         "type": "spinbutton",
         "default": 360,
@@ -129,7 +139,7 @@
         "max": 1000,
         "step": 20,
         "units": "px",
-        "description": "心智圖的高度",
-        "tooltip": "目標太多放不下時可以捲動"
+        "description": "心智圖的最低高度",
+        "tooltip": "平常和左邊的日曆一樣高。目標太多放不下時可以捲動"
     }
 }

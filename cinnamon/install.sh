@@ -98,6 +98,19 @@ for path, old in json.load(open(backup)).items():
 PY
 }
 
+# 重新載入時 Cinnamon 用的是它記得的位置，拖曳過的組件會跳回拖之前的地方，所以照清單放回去
+place() {
+    gdbus call --session -d org.Cinnamon -o /org/Cinnamon -m org.Cinnamon.Eval "
+        for (const item of global.settings.get_strv('enabled-desklets')) {
+            const [uuid, id, x, y] = item.split(':');
+            const found = uuid === '$uuid' && imports.ui.deskletManager.definitions.find(d => d.uuid === uuid && String(d.desklet_id) === id);
+            if (!found || !found.desklet) continue;
+            [found.x, found.y] = [Number(x), Number(y)];
+            found.desklet.actor.set_position(found.x, found.y);
+        }
+        imports.ui.main.layoutManager.updateChrome();" >/dev/null 2>&1 || true
+}
+
 # Cinnamon 偶爾會卸下舊版後就停住，組件從桌面消失也不報錯，所以要等到它通知載入完成，沒有就再試。
 # 不能一直去問組件在不在：還沒載入時，詢問會在 Cinnamon 裡出錯，可能打斷正在進行的載入
 reload() {
@@ -153,6 +166,7 @@ install_one() {
     if gsettings get org.cinnamon enabled-desklets | grep -q "'$uuid:"; then
         # 已經在桌面上：重新載入新版
         reload
+        place
         settings restore "$backup"
         echo "已更新 $name"
     else

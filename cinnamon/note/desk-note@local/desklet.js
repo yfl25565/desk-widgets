@@ -11,7 +11,7 @@ const NOTES_DIR = GLib.get_user_data_dir() + "/desk-note";
 const SAVE_DELAY = 1;       // 停止輸入幾秒後存檔
 const IDLE_STOP = 120;      // 編輯時會獨佔鍵盤滑鼠，閒置太久就結束，才不會擋住螢幕鎖定
 const PADDING = 14;
-const GRID = 10;            // 組件高度進位到這個的倍數，方便排版
+const GRID = 10;            // 組件寬高進位到這個的倍數，方便排版
 const INK = "#efefef";
 const FAINT = "#9c9c9c";
 const BORDER = "#383838";
@@ -131,25 +131,28 @@ class DeskNote extends Desklet.Desklet {
     }
 
     _applyStyle() {
-        this._box.style = `width: ${this.noteWidth}px; padding: ${PADDING}px; border-radius: 12px;` +
+        this._box.style = `width: ${this._textWidth()}px; padding: ${PADDING}px; border-radius: 12px;` +
             `border: 1px solid ${this._editing ? ACCENT : BORDER};` +
             `background-color: rgba(25, 25, 25, ${this.opacity});`;
         // FixedLayout 不會自己撐開，要直接設大小
-        this._clip.set_size(this.noteWidth, this._textHeight());
+        this._clip.set_size(this._textWidth(), this._textHeight());
         // 捲動條在文字右邊留的空隙裡
         this._bar.style = `width: ${BAR}px; border-radius: ${BAR / 2}px; background-color: ${INK};`;
         this._updateBar();
         this._entry.style = `font-size: ${this.fontSize}px; color: ${INK}; caret-color: ${INK};` +
             `selection-background-color: #1757ac; selected-color: ${INK};` +
-            `min-height: 0; width: ${this.noteWidth - 12}px;` +
+            `min-height: 0; width: ${this._textWidth() - 12}px;` +
             "border: none; border-radius: 0; padding: 0; margin: 0;" +
             "background-color: transparent; background-gradient-direction: none; box-shadow: none;";
     }
 
-    // 文字區的高度，讓加上內距和外框後的總高是 GRID 的倍數
+    // 設定的寬高是整個組件的大小，進位到 GRID 的倍數；文字區要扣掉內距和外框
+    _textWidth() {
+        return Math.ceil(this.noteWidth / GRID) * GRID - 2 * (PADDING + 1);
+    }
+
     _textHeight() {
-        const around = 2 * (PADDING + 1);
-        return Math.ceil((this.noteHeight + around) / GRID) * GRID - around;
+        return Math.ceil(this.noteHeight / GRID) * GRID - 2 * (PADDING + 1);
     }
 
     // 沒在編輯時文字不接收滑鼠，點擊和拖曳才會交給整張便條
